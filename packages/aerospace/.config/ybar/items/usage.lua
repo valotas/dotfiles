@@ -11,6 +11,7 @@ local TRACK = WIDTH - NAME_W - VALUE_W
 local CODEXBAR = "/opt/homebrew/bin/codexbar"
 local root = (debug.getinfo(1, "S").source:match("@?(.*/)") or "./"):gsub("items/$", "")
 local parse = dofile(root .. "helpers/codexbar_usage.lua")
+local hover_watch = dofile(root .. "helpers/hover_watch.lua")
 
 local icon = sbar.add("item", "tokyonight.codexbar", {
   position = "right",
@@ -26,6 +27,7 @@ local icon = sbar.add("item", "tokyonight.codexbar", {
 local bracket = sbar.add("bracket", "tokyonight.codexbar.bracket", { icon.name }, {
   popup = {
     align = "right",
+    auto_close = false,
     fade_in = 8,
     fade_out = 6,
     background = {
@@ -428,18 +430,28 @@ local function popup_open()
   return popup and popup.drawing == "on"
 end
 
-local opened_at = 0
+local open_seq = 0
+local can_close = false
 
 local function show()
   if popup_open() then
     return
   end
-  opened_at = os.clock()
+  open_seq = open_seq + 1
+  local seq = open_seq
+  can_close = false
+  sbar.delay(0.35, function()
+    if open_seq == seq then
+      can_close = true
+    end
+  end)
   refresh()
   bracket:set({ popup = { drawing = true } })
 end
 
 local function hide()
+  open_seq = open_seq + 1
+  can_close = false
   bracket:set({ popup = { drawing = false } })
 end
 
@@ -447,18 +459,23 @@ end
 -- it. The click that lands in the same moment as the hover must not
 -- immediately toggle the card shut.
 local function toggle()
-  if popup_open() and (os.clock() - opened_at) > 0.35 then
+  if popup_open() and can_close then
     hide()
   else
     show()
   end
 end
 
-icon:subscribe("mouse.entered", show)
+sbar.add("event", "codexbar_hover_enter")
+sbar.add("event", "codexbar_hover_exit")
+
+icon:subscribe({ "mouse.entered", "codexbar_hover_enter" }, show)
 icon:subscribe("mouse.clicked", toggle)
-icon:subscribe("mouse.exited.global", hide)
+icon:subscribe({ "mouse.exited.global", "codexbar_hover_exit" }, hide)
 
 opener:subscribe("mouse.clicked", function()
   sbar.exec("open -a CodexBar")
-  bracket:set({ popup = { drawing = false } })
+  hide()
 end)
+
+hover_watch.start(icon.name, "codexbar_hover_enter", "codexbar_hover_exit")
