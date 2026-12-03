@@ -81,3 +81,8 @@ if (( $+commands[herdr] )); then
   }
 fi
 unset -f _herdr_opened_by_app
+
+# Homebrew ssh-agent (supports post-quantum keys), started by LaunchAgent local.ssh-agent-brew
+if [[ -S $HOME/.ssh/agent/brew-agent.sock ]]; then
+  export SSH_AUTH_SOCK="$HOME/.ssh/agent/brew-agent.sock"
+fi
