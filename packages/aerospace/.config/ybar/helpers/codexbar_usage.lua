@@ -200,6 +200,33 @@ local function pace_of(pace, key)
   return { primary = pace[key] }
 end
 
+-- CodexBar ships no pace for Antigravity, so derive it from the window:
+-- expected use is the elapsed share of the window, delta is used minus that.
+local function derived_pace(window)
+  if not present(window) or type(window.usedPercent) ~= "number" then
+    return nil
+  end
+  local minutes = window.windowMinutes
+  local reset = parse_utc(window.resetsAt)
+  if type(minutes) ~= "number" or minutes <= 0 or not reset then
+    return nil
+  end
+  local span = minutes * 60
+  local left = os.difftime(reset, os.time())
+  if left <= 0 or left > span then
+    return nil
+  end
+  local share = (span - left) / span
+  local used = window.usedPercent
+  local will_last = used <= 0 or (share > 0 and used / share <= 100)
+  return {
+    primary = {
+      deltaPercent = used - share * 100,
+      willLastToReset = will_last,
+    },
+  }
+end
+
 local function lower_text(value)
   if type(value) ~= "string" then
     return ""
@@ -283,7 +310,7 @@ local function gemini_view(payload)
         local kind = usage_known(extra, window) and shared_gemini_kind(extra, window) or nil
         if kind then
           local title = kind == "session" and "5-hour" or "Weekly"
-          local stat = window_stat(title, window, nil)
+          local stat = window_stat(title, window, derived_pace(window))
           if stat then
             remember_window(found, kind, stat)
           end
@@ -306,7 +333,7 @@ local function gemini_view(payload)
         local kind = shared_gemini_kind({ title = label }, window)
         if kind then
           local title = kind == "session" and "5-hour" or "Weekly"
-          local stat = window_stat(title, window, nil)
+          local stat = window_stat(title, window, derived_pace(window))
           if stat then
             remember_window(found, kind, stat)
           end
