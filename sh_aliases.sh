@@ -13,6 +13,11 @@ if command -v nvim >/dev/null 2>&1; then
   alias vi='nvim'
 fi
 
+# glow's default render is not scrollable; the TUI is
+if command -v glow >/dev/null 2>&1; then
+  alias glow='glow --tui'
+fi
+
 alias pn=pnpm
 
 alias lzp="DOCKER_HOST=unix://$XDG_RUNTIME_DIR/podman/podman.sock lazydocker"
