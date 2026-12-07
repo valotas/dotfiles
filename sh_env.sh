@@ -75,14 +75,6 @@ fi
 # set CHROME_BIN to the path of the chrome binary
 [[ $(command -v chromium) ]] && [[ -z "$CHROME_BIN" ]] && export CHROME_BIN=$(command -v chromium)
 
-# Android Studio commandline tools for MacOs
-ANDROID_HOME=$HOME/Library/Android/sdk
-ANDROID_CLI=$ANDROID_HOME/cmdline-tools/latest/bin
-if [[ -d "$ANDROID_CLI" ]]; then
-  export ANDROID_HOME
-  add_to_path "$ANDROID_CLI:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools"
-fi
-
 if [[ -f "$HOME/.config/local_env.sh" ]]; then
   source "$HOME/.config/local_env.sh"
 fi
