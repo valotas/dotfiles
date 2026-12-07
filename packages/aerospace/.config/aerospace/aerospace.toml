@@ -90,6 +90,10 @@ automatically-unhide-macos-hidden-apps = true
     run = 'layout floating'
 
 [[on-window-detected]]
+    if.app-id = 'com.google.GeminiMacOS'
+    run = 'layout floating'
+
+[[on-window-detected]]
     if.app-id = 'com.google.chrome.for.testing'
     run = 'layout floating'
 
@@ -153,7 +157,7 @@ automatically-unhide-macos-hidden-apps = true
 
     ## stand alone ai apps
     alt-shift-a = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Grok.app'
-    alt-a = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Google\ Gemini.app'
+    alt-a = 'exec-and-forget open -a /Applications/Gemini.app'
 
 
     # Drop outer gaps only while fullscreen, so the window covers the bar.
