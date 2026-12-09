@@ -59,8 +59,7 @@ local function noon(epoch)
 end
 
 -- Compact is 2d / 6h / 40m / now. The sentence is what the popup shows.
-local function countdown(iso)
-  local moment = parse_utc(iso)
+local function countdown_from(moment)
   if not moment then
     return "", ""
   end
@@ -98,6 +97,10 @@ local function countdown(iso)
     return day_delta .. "d", string.format("In %d days · %s %s", day_delta, weekday, hm)
   end
   return day_delta .. "d", string.format("In %d days", day_delta)
+end
+
+local function countdown(iso)
+  return countdown_from(parse_utc(iso))
 end
 
 local function pct(window)
@@ -165,6 +168,9 @@ local function pace_view(pace)
 end
 
 -- One rate window, drawn like the Cursor plan: percent, reset, pace.
+local infer_reset_epoch
+local derived_pace
+
 local function window_stat(title, window, pace)
   if not present(window) then
     return nil
@@ -173,7 +179,8 @@ local function window_stat(title, window, pace)
   if not used then
     return nil
   end
-  local compact, sentence = countdown(window.resetsAt)
+  local moment = parse_utc(window.resetsAt) or infer_reset_epoch(window.resetDescription, window.windowMinutes)
+  local compact, sentence = countdown_from(moment)
   if sentence == "" then
     local desc = window.resetDescription
     if type(desc) == "string" and desc ~= "" then
@@ -181,6 +188,9 @@ local function window_stat(title, window, pace)
     end
   end
   local pace_line, pace_tone = pace_view(pace)
+  if pace_line == "" then
+    pace_line, pace_tone = pace_view(derived_pace(window))
+  end
   return {
     title = plain(title),
     used = used,
@@ -200,31 +210,274 @@ local function pace_of(pace, key)
   return { primary = pace[key] }
 end
 
--- CodexBar ships no pace for Antigravity, so derive it from the window:
--- expected use is the elapsed share of the window, delta is used minus that.
-local function derived_pace(window)
-  if not present(window) or type(window.usedPercent) ~= "number" then
+local MONTHS = {
+  jan = 1,
+  feb = 2,
+  mar = 3,
+  apr = 4,
+  may = 5,
+  jun = 6,
+  jul = 7,
+  aug = 8,
+  sep = 9,
+  oct = 10,
+  nov = 11,
+  dec = 12,
+}
+
+-- Claude's CLI reset line is "Resets 11:30am (Europe/Zurich) · 4h 32m of 5h".
+-- The progress suffix keeps the date parser from filling resetsAt, so the
+-- JSON has no pace block. The clock before the dot is the real reset.
+local function reset_clock_text(text)
+  if type(text) ~= "string" then
     return nil
   end
-  local minutes = window.windowMinutes
-  local reset = parse_utc(window.resetsAt)
-  if type(minutes) ~= "number" or minutes <= 0 or not reset then
+  local raw = text:match("^(.-)%s*·") or text
+  raw = raw:lower()
+  raw = raw:gsub("^resets?:?%s*", "")
+  raw = raw:gsub("%b()", " ")
+  raw = raw:gsub("%s+at%s+", " ")
+  raw = raw:gsub(",", " ")
+  raw = raw:gsub("(%d)%.(%d%d)", "%1:%2")
+  raw = raw:gsub("%s*([ap]m)", "%1")
+  raw = raw:gsub("%s+", " ")
+  raw = raw:gsub("^%s+", ""):gsub("%s+$", "")
+  if raw == "" then
     return nil
   end
-  local span = minutes * 60
-  local left = os.difftime(reset, os.time())
-  if left <= 0 or left > span then
+  return raw
+end
+
+local function hour24(hour, ap)
+  hour = tonumber(hour)
+  if not hour then
     return nil
   end
-  local share = (span - left) / span
-  local used = window.usedPercent
-  local will_last = used <= 0 or (share > 0 and used / share <= 100)
+  if ap == "am" then
+    if hour == 12 then
+      hour = 0
+    end
+  elseif ap == "pm" then
+    if hour < 12 then
+      hour = hour + 12
+    end
+  end
+  if hour < 0 or hour > 23 then
+    return nil
+  end
+  return hour
+end
+
+local function minute_of(value)
+  local minute = tonumber(value)
+  if not minute or minute < 0 or minute > 59 then
+    return nil
+  end
+  return minute
+end
+
+local function parse_clock(raw)
+  local function dated(month, day, hour, minute)
+    month = MONTHS[month]
+    day = tonumber(day)
+    if not month or not day or day < 1 or day > 31 or not hour or not minute then
+      return nil
+    end
+    return { month = month, day = day, hour = hour, min = minute }
+  end
+
+  local mon, day, h, mi, ap = raw:match("^(%a%a%a)%a* (%d+) (%d+):(%d+)([ap]m)$")
+  if mon then
+    return dated(mon, day, hour24(h, ap), minute_of(mi))
+  end
+  mon, day, h, ap = raw:match("^(%a%a%a)%a* (%d+) (%d+)([ap]m)$")
+  if mon then
+    return dated(mon, day, hour24(h, ap), 0)
+  end
+  mon, day, h, mi = raw:match("^(%a%a%a)%a* (%d+) (%d+):(%d+)$")
+  if mon then
+    return dated(mon, day, hour24(h), minute_of(mi))
+  end
+
+  h, mi, ap = raw:match("^(%d+):(%d+)([ap]m)$")
+  if h then
+    local hour = hour24(h, ap)
+    local minute = minute_of(mi)
+    if hour and minute then
+      return { hour = hour, min = minute }
+    end
+  end
+  h, ap = raw:match("^(%d+)([ap]m)$")
+  if h then
+    local hour = hour24(h, ap)
+    if hour then
+      return { hour = hour, min = 0 }
+    end
+  end
+  h, mi = raw:match("^(%d+):(%d+)$")
+  if h then
+    local hour = hour24(h)
+    local minute = minute_of(mi)
+    if hour and minute then
+      return { hour = hour, min = minute }
+    end
+  end
+  return nil
+end
+
+local function local_stamp(year, month, day, hour, minute)
+  local stamp = os.time({
+    year = year,
+    month = month,
+    day = day,
+    hour = hour,
+    min = minute,
+    sec = 0,
+  })
+  if not stamp then
+    return nil
+  end
+  local back = os.date("*t", stamp)
+  if back.year ~= year or back.month ~= month or back.day ~= day or back.hour ~= hour or back.min ~= minute then
+    return nil
+  end
+  return stamp
+end
+
+function infer_reset_epoch(text, window_minutes)
+  if type(window_minutes) ~= "number" or window_minutes <= 0 then
+    return nil
+  end
+  local raw = reset_clock_text(text)
+  if not raw then
+    return nil
+  end
+  local clock = parse_clock(raw)
+  if not clock then
+    return nil
+  end
+  local now = os.time()
+  local today = os.date("*t", now)
+  local horizon = window_minutes * 60
+  local best
+  local function consider(year, month, day)
+    local stamp = local_stamp(year, month, day, clock.hour, clock.min)
+    if not stamp then
+      return
+    end
+    local left = os.difftime(stamp, now)
+    if left > 0 and left <= horizon and (not best or stamp < best) then
+      best = stamp
+    end
+  end
+  if clock.month then
+    for year = today.year - 1, today.year + 1 do
+      consider(year, clock.month, clock.day)
+    end
+  else
+    for offset = 0, 1 do
+      local day = os.time({
+        year = today.year,
+        month = today.month,
+        day = today.day + offset,
+        hour = 12,
+      })
+      local when = os.date("*t", day)
+      consider(when.year, when.month, when.day)
+    end
+  end
+  return best
+end
+
+-- "4h 32m of 5h" is the elapsed share CodexBar already printed.
+local function duration_minutes(spec)
+  local total = 0
+  local rest = spec:gsub("^%s+", ""):gsub("%s+$", "")
+  if rest == "" then
+    return nil
+  end
+  while rest ~= "" do
+    local count, unit, tail = rest:match("^(%d+)%s*([dhm])%s*(.*)$")
+    count = tonumber(count)
+    if not count then
+      return nil
+    end
+    if unit == "d" then
+      total = total + count * 1440
+    elseif unit == "h" then
+      total = total + count * 60
+    else
+      total = total + count
+    end
+    rest = tail
+  end
+  if total <= 0 then
+    return nil
+  end
+  return total
+end
+
+local function elapsed_share(text)
+  if type(text) ~= "string" then
+    return nil
+  end
+  local suffix = text:match("·%s*(.+)$")
+  if not suffix then
+    return nil
+  end
+  local left, right = suffix:lower():match("^(.-)%s+of%s+(.+)$")
+  if not left then
+    return nil
+  end
+  local elapsed = duration_minutes(left)
+  local span = duration_minutes(right)
+  if not elapsed or not span then
+    return nil
+  end
+  local share = elapsed / span
+  if share <= 0 then
+    return nil
+  end
+  if share > 1 then
+    share = 1
+  end
+  return share
+end
+
+local function pace_from_share(used, share)
+  if not share or share <= 0 then
+    return nil
+  end
+  local will_last = used <= 0 or used / share <= 100
   return {
     primary = {
       deltaPercent = used - share * 100,
       willLastToReset = will_last,
     },
   }
+end
+
+-- CodexBar ships no pace for Antigravity. Claude's usage JSON omits it too
+-- when the reset line has no parseable instant. Expected use is the elapsed
+-- share of the window; delta is used minus that.
+function derived_pace(window)
+  if not present(window) or type(window.usedPercent) ~= "number" then
+    return nil
+  end
+  local used = window.usedPercent
+  local minutes = window.windowMinutes
+  local reset = parse_utc(window.resetsAt)
+  if not reset then
+    reset = infer_reset_epoch(window.resetDescription, minutes)
+  end
+  if type(minutes) == "number" and minutes > 0 and reset then
+    local span = minutes * 60
+    local left = os.difftime(reset, os.time())
+    if left > 0 and left <= span then
+      return pace_from_share(used, (span - left) / span)
+    end
+  end
+  return pace_from_share(used, elapsed_share(window.resetDescription))
 end
 
 local function lower_text(value)
