@@ -159,6 +159,9 @@ automatically-unhide-macos-hidden-apps = true
     alt-shift-a = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Grok.app'
     alt-a = 'exec-and-forget open -a /Applications/Gemini.app'
 
+    ## notes (SilverBullet, Brave PWA named Notes)
+    alt-shift-n = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Notes.app'
+
 
     # Drop outer gaps only while fullscreen, so the window covers the bar.
     alt-f = 'fullscreen --no-outer-gaps'
