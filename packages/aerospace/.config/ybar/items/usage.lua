@@ -8,7 +8,6 @@ local INSET = 12
 local NAME_W = 110
 local VALUE_W = 108
 local TRACK = WIDTH - NAME_W - VALUE_W
-local CODEXBAR = "/opt/homebrew/bin/codexbar"
 local root = (debug.getinfo(1, "S").source:match("@?(.*/)") or "./"):gsub("items/$", "")
 local parse = dofile(root .. "helpers/codexbar_usage.lua")
 local hover_watch = dofile(root .. "helpers/hover_watch.lua")
@@ -227,22 +226,9 @@ local opener = row("tokyonight.codexbar.open", {
   },
 })
 
-local FETCH = "tmp=$(mktemp -d)\n"
-  .. CODEXBAR .. " usage --provider cursor --format json >\"$tmp/cursor\" 2>/dev/null &\n"
-  .. CODEXBAR .. " usage --provider claude --format json >\"$tmp/claude\" 2>/dev/null &\n"
-  .. CODEXBAR .. " usage --provider antigravity --format json >\"$tmp/gemini\" 2>/dev/null &\n"
-  .. CODEXBAR .. " usage --provider openrouter --format json >\"$tmp/openrouter\" 2>/dev/null &\n"
-  .. "wait || true\n"
-  .. "printf '%s\\n' '---CURSOR---'\n"
-  .. "cat \"$tmp/cursor\"\n"
-  .. "printf '\\n%s\\n' '---CLAUDE---'\n"
-  .. "cat \"$tmp/claude\"\n"
-  .. "printf '\\n%s\\n' '---GEMINI---'\n"
-  .. "cat \"$tmp/gemini\"\n"
-  .. "printf '\\n%s\\n' '---OPENROUTER---'\n"
-  .. "cat \"$tmp/openrouter\"\n"
-  .. "printf '\\n'\n"
-  .. "rm -rf \"$tmp\"\n"
+-- Same file the menu bar app writes for the widget. No CodexBarCLI fetch.
+local FETCH = "cache=\"$HOME/Library/Application Support/CodexBar/CLIUsageCache/usage.json\"\n"
+  .. "if [ -f \"$cache\" ] && [ ! -L \"$cache\" ]; then cat \"$cache\"; fi\n"
 
 -- Blue and purple match the other right-side icons. Red is the
 -- same "this is used up" signal as a low battery. The gold yellow
@@ -338,11 +324,7 @@ local function apply(out)
     return
   end
 
-  local cursor_raw = out:match("---CURSOR---\n(.-)\n---CLAUDE---")
-  local claude_raw = out:match("---CLAUDE---\n(.-)\n---GEMINI---")
-  local gemini_raw = out:match("---GEMINI---\n(.-)\n---OPENROUTER---")
-  local or_raw = out:match("---OPENROUTER---\n(.*)")
-  local parsed = parse(cursor_raw, or_raw, claude_raw, gemini_raw)
+  local parsed = parse(out)
   if not parsed then
     return
   end

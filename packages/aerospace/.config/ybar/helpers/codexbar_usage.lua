@@ -698,6 +698,9 @@ local function cursor_view(payload)
   end
 
   local pace, pace_tone = pace_view(payload.pace)
+  if pace == "" then
+    pace, pace_tone = pace_view(derived_pace(primary))
+  end
   return {
     plan = plain(plan),
     used = pct(primary),
@@ -781,15 +784,61 @@ local function openrouter_view(payload)
   }
 end
 
-local function parse(cursor_raw, or_raw, claude_raw, gemini_raw)
-  local cursor = decode(cursor_raw)
-  local router = decode(or_raw)
-  local claude = decode(claude_raw)
-  local gemini = decode(gemini_raw)
-  if not cursor and not router and not claude and not gemini then
+-- The menu bar app writes this file. It is the snapshot the widget is
+-- already showing. CodexBarCLI is a second fetcher and is not consulted.
+local APP_CACHE_MAX_AGE = 3600
+
+local function fresh_usage(entry)
+  if not present(entry) or not present(entry.usage) then
     return nil
   end
-  local view = cursor and cursor_view(cursor) or nil
+  local updated = parse_utc(entry.usage.updatedAt)
+  local age = updated and os.difftime(os.time(), updated) or nil
+  if not age or age < 0 or age > APP_CACHE_MAX_AGE then
+    return nil
+  end
+  return entry.usage
+end
+
+local function cursor_payload(usage)
+  -- The cache keeps the three monthly lanes and drops the plan name.
+  -- Primary is Total, secondary is the Cursor lane, tertiary is Third Party.
+  local copy = {}
+  for key, value in pairs(usage) do
+    copy[key] = value
+  end
+  if not present(copy.identity) and (copy.loginMethod == nil or copy.loginMethod == "") then
+    copy.loginMethod = "Total"
+  end
+  return {
+    usage = copy,
+    rateWindowLabels = { secondary = "Cursor", tertiary = "Third Party" },
+  }
+end
+
+local function parse(raw)
+  if type(raw) ~= "string" or raw:match("^%s*$") then
+    return nil
+  end
+  local ok, data = pcall(json.parse, raw)
+  if not ok or not present(data) or type(data.entries) ~= "table" then
+    return nil
+  end
+  local usage = {}
+  for _, entry in ipairs(data.entries) do
+    if present(entry) and type(entry.provider) == "string" then
+      local fresh = fresh_usage(entry)
+      if fresh then
+        usage[entry.provider] = fresh
+      end
+    end
+  end
+  local view = usage.cursor and cursor_view(cursor_payload(usage.cursor)) or nil
+  local claude = usage.claude and claude_view({ usage = usage.claude }) or nil
+  local gemini = usage.antigravity and gemini_view({ usage = usage.antigravity }) or nil
+  if not view and not claude and not gemini then
+    return nil
+  end
   return {
     plan = view and view.plan or "",
     used = view and view.used or nil,
@@ -798,9 +847,10 @@ local function parse(cursor_raw, or_raw, claude_raw, gemini_raw)
     pace = view and view.pace or "",
     pace_tone = view and view.pace_tone or "muted",
     rows = view and view.rows or {},
-    claude = claude and claude_view(claude) or nil,
-    gemini = gemini and gemini_view(gemini) or nil,
-    credits = router and openrouter_view(router) or nil,
+    claude = claude,
+    gemini = gemini,
+    -- The app cache stores rate windows only, not the OpenRouter balance.
+    credits = nil,
   }
 end
 
