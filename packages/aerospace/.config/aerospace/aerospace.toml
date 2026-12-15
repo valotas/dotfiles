@@ -148,16 +148,15 @@ automatically-unhide-macos-hidden-apps = true
     # Option+Enter is a plain Ghostty shell. Option+Shift+Enter starts herdr.
     alt-enter = 'exec-and-forget ~/.local/bin/ghostty-plain'
     alt-shift-enter = 'exec-and-forget open -a Ghostty'
-    alt-p = 'exec-and-forget open -a /Applications/KeePassXC.app/Contents/MacOS/keepassxc'
+    alt-shift-p = 'exec-and-forget open -a /Applications/KeePassXC.app/Contents/MacOS/keepassxc'
 
     ## messages
-    alt-m = 'exec-and-forget open -a /Applications/WhatsApp.app/Contents/MacOS/WhatsApp'
+    alt-shift-m = 'exec-and-forget open -a /Applications/WhatsApp.app/Contents/MacOS/WhatsApp'
     alt-cmd-m = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Google\ Chat\ 1.app'
 
 
     ## stand alone ai apps
-    alt-shift-a = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Grok.app'
-    alt-a = 'exec-and-forget open -a /Applications/Gemini.app'
+    alt-shift-a = 'exec-and-forget open -a /Applications/Gemini.app'
 
     ## notes (SilverBullet, Brave PWA named Notes)
     alt-shift-n = 'exec-and-forget open -a ~/Applications/Brave\ Browser\ Apps.localized/Notes.app'
@@ -183,7 +182,6 @@ automatically-unhide-macos-hidden-apps = true
     alt-shift-j = 'move down'
     alt-shift-k = 'move up'
     alt-shift-l = 'move right'
-    alt-shift-m = ['join-with right', 'mode main']
 
     # See: https://nikitabobko.github.io/AeroSpace/commands#resize
     alt-shift-minus = 'resize smart -50'
