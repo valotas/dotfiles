@@ -8,10 +8,13 @@ add_newline = false
 success_symbol = "[\ueab6](bold green)"
 error_symbol = "[✗](bold red) "
 
+# Rex (and herdr) start the shell from a local server, so SSH_CONNECTION is
+# unset even when the client arrived over SSH. Show the user on every host
+# except m4air, where sh_env.sh sets STARSHIP_MAIN_HOST.
 [username]
 format = "[$user]($style)"
 disabled = false
-show_always = false
+show_always = true
 detect_env_vars = ["!STARSHIP_MAIN_HOST"]
 
 [hostname]
