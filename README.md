@@ -102,7 +102,7 @@ Desktop overrides for this machine are stowed like the other packages:
 
 | Package | What it keeps |
 |---------|----------------|
-| `packages/hypr` | Gaps, monitors, external-display reapply, Left Alt+Left Shift layout switch |
+| `packages/hypr` | Gaps, monitors, external-display reapply, Left Alt+Left Shift layout switch, keybindings (clipboard keys, Notes) |
 | `packages/omarchy` | `us,gr` layouts, bar, clock cities, UI language, default agent, owe theme hook |
 | `packages/kitty` | Kitty font size |
 | `system/keyd` | Caps Lock and both-Shift behavior. This file is read from `/etc/keyd`, so `make install` does not place it. Run `make install-system` once per machine. |
