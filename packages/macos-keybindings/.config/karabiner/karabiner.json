@@ -691,6 +691,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -756,6 +757,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -820,6 +822,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -897,6 +900,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -968,6 +972,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1044,6 +1049,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1116,6 +1122,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1185,6 +1192,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1253,6 +1261,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1321,6 +1330,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1389,6 +1399,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1452,6 +1463,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -1522,6 +1534,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -2021,6 +2034,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -2155,6 +2169,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],
@@ -2217,6 +2232,7 @@
                       "^co\\.zeit\\.hyper$",
                       "^org\\.alacritty$",
                       "^com\\.mitchellh\\.ghostty$",
+                      "^com\\.superlogical\\.rex$",
                       "^net\\.kovidgoyal\\.kitty$",
                       "^com\\.github\\.wez\\.wezterm$"
                     ],

@@ -17,7 +17,7 @@ unset _zsh_interactive
 #
 # herdr auto-start (session "main").
 # Plain Ghostty shells attach. Shells opened inside another app stay plain:
-# Cursor, VS Code, Claude, T3 Code, and Pane.
+# Cursor, VS Code, Claude, T3 Code, Pane, and Rex (which is its own multiplexer).
 # herdr is on PATH from sh_env.sh (`mise env`).
 # HERDR_SKIP=1: plain Ghostty (AeroSpace Option+Enter) so herdr can be updated.
 #
@@ -31,6 +31,7 @@ _herdr_opened_by_app() {
   [[ -n ${CURSOR_AGENT:-}${VSCODE_PID:-}${VSCODE_INJECTION:-}${VSCODE_RESOLVING_ENVIRONMENT:-} ]] && return 0
   [[ -n ${CLAUDECODE:-}${CLAUDE_CODE_ENTRYPOINT:-} ]] && return 0
   [[ -n ${PANE_SESSION_ID:-}${PANE_PANEL_ID:-}${PANE_PANEL_KIND:-} ]] && return 0
+  [[ -n ${REX_BLOCK:-}${REX_SESSION:-} ]] && return 0
 
   # Some hosts spawn a login shell without those markers. Walk parents.
   local pid=${PPID:-} cmdline i=0
@@ -42,7 +43,8 @@ _herdr_opened_by_app() {
       |*"/Applications/Visual Studio Code.app"*|*"Code Helper"* \
       |*"/Applications/Claude.app"* \
       |*"/Applications/T3 Code"*|*"T3 Code (Beta)"* \
-      |*"/Applications/Pane.app"*|*"Pane Helper"*)
+      |*"/Applications/Pane.app"*|*"Pane Helper"* \
+      |*"/Applications/Rex.app"*)
         return 0
         ;;
     esac
